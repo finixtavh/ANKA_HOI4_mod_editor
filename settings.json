@@ -1,0 +1,21 @@
+{
+  "game_path": "C:/Program Files (x86)/Steam/steamapps/common/Hearts of Iron IV",
+  "local_mods_path": "C:/Users/Axium/Documents/Paradox Interactive/Hearts of Iron IV/mod",
+  "workshop_mods_path": "F:/SteamLibrary/steamapps/workshop/content/394360",
+  "language": "en",
+  "theme": "dark",
+  "recent_mods": [
+    "The_South_Goes_North",
+    "TheTestIsATest",
+    "AMapTest",
+    "2265420196",
+    "AnotherTest",
+    "2438003901",
+    "TestBeforeShowcase",
+    "Technoaura",
+    "AShowcase",
+    "TheBlackStarOverUkraine"
+  ],
+  "openai_api_key": "",
+  "claude_api_key": ""
+}
