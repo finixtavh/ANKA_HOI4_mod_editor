@@ -41,6 +41,7 @@ class GAME_DIRS:
     COUNTRY_COSMETIC = "common/countries/cosmetic.txt"
     COUNTRIES = "common/countries"
     IDEOLOGIES = "common/ideologies"
+    BUILDINGS = "common/buildings"
     NATIONAL_FOCUS = "common/national_focus"
     IDEAS = "common/ideas"
     IDEA_TAGS = "common/idea_tags"

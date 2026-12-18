@@ -7,7 +7,6 @@ from tkinter import ttk
 from typing import Callable
 
 import numpy as np
-from lark.exceptions import UnexpectedInput
 from PIL import Image, ImageTk
 
 from ...services.map_service import MIN_PROVINCE_AREA
@@ -15,77 +14,6 @@ from ..common.dialogs import BaseDialog
 
 PROVINCE_TYPES = ("land", "sea", "lake")
 _SPLIT_SOFT_CAP = 400_000        # px; larger selections need a confirmation
-
-
-class NewBuildingDialog(BaseDialog):
-    _SCOPES = {"State": "state", "State (shared slots)": "shared", "Province": "province"}
-
-    def __init__(self, master, editor, on_create):
-        super().__init__(master, editor, "New custom building", (575, 540))
-        self._on_create = on_create
-        box = ttk.Frame(self, padding=14)
-        box.pack(fill="both", expand=True)
-        box.columnconfigure(1, weight=1)
-        fields = (("building_id", "Building ID", ""), ("name", "Display name (English)", ""),
-                  ("description", "Description (English)", ""), ("scope", "Scope", "State"),
-                  ("cost", "Construction cost", "6000"), ("max_level", "Maximum level", "5"),
-                  ("icon_frame", "Building icon frame", "1"))
-        self._fields = {}
-        for row, (key, label, default) in enumerate(fields):
-            ttk.Label(box, text=label).grid(row=row, column=0, sticky="w", pady=2)
-            variable = self._fields[key] = tk.StringVar(master=self, value=default)
-            if key == "scope":
-                entry = ttk.Combobox(box, textvariable=variable, values=tuple(self._SCOPES), state="readonly")
-            else:
-                entry = ttk.Entry(box, textvariable=variable)
-            entry.grid(row=row, column=1, sticky="ew", padx=(8, 0), pady=2)
-        self._coastal = tk.BooleanVar(master=self)
-        ttk.Checkbutton(box, text="Coastal only", variable=self._coastal).grid(
-            row=7, column=0, columnspan=2, sticky="w", pady=3)
-        ttk.Label(box, text="Optional modifiers: one modifier_id = value per line. "
-                           "Use 0.05 for +5% when the modifier is a percentage.",
-                  style="Muted.TLabel", wraplength=520).grid(row=8, column=0, columnspan=2, sticky="w")
-        tabs = ttk.Notebook(box)
-        tabs.grid(row=9, column=0, columnspan=2, sticky="nsew", pady=(5, 2))
-        box.rowconfigure(9, weight=1)
-        self._modifiers = {}
-        for key, label in (("state_modifiers", "State modifiers"), ("country_modifiers", "Country modifiers")):
-            pane = ttk.Frame(tabs)
-            tabs.add(pane, text=label)
-            text = tk.Text(pane, height=4, wrap="none", undo=True,
-                           bg=self.palette.surface_alt, fg=self.palette.text,
-                           insertbackground=self.palette.text, font=("Consolas", 10))
-            scrollbar = ttk.Scrollbar(pane, command=text.yview)
-            scrollbar.pack(side="right", fill="y")
-            text.configure(yscrollcommand=scrollbar.set)
-            text.pack(fill="both", expand=True)
-            self._modifiers[key] = text
-        self._error = ttk.Label(box, foreground=self.palette.danger, wraplength=500)
-        self._error.grid(row=10, column=0, columnspan=2, sticky="w")
-        self.buttons_row(box, "Create building").grid(row=11, column=0, columnspan=2, sticky="ew")
-
-    def _submit(self):
-        options = {key: value.get() for key, value in self._fields.items()}
-        for key, label in (("cost", "Construction cost"), ("max_level", "Maximum level"),
-                           ("icon_frame", "Building icon frame")):
-            try:
-                options[key] = int(options[key])
-            except ValueError:
-                self._error.configure(text=f"{label} must be a whole number.")
-                return
-        options["scope"] = self._SCOPES[options["scope"]]
-        options["coastal"] = self._coastal.get()
-        options.update({key: text.get("1.0", "end-1c") for key, text in self._modifiers.items()})
-        try:
-            building = self.editor.buildings.create(**options)
-        except UnexpectedInput as exc:
-            self._error.configure(text=f"Invalid modifier script at line {exc.line}, column {exc.column}.")
-            return
-        except (ValueError, OSError) as exc:
-            self._error.configure(text=str(exc))
-            return
-        self.destroy()
-        self._on_create(building)
 
 
 class NewProvinceDialog(BaseDialog):

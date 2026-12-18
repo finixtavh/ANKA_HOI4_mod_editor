@@ -339,7 +339,6 @@ class MapEditor(EditorModule):
 
         ttk.Button(bar, text="⤢ " + self.t("map.fit"),
                    command=lambda: self.canvas.fit_map()).pack(side="left", padx=4)
-        ttk.Button(bar, text="New building…", command=self._new_building).pack(side="left", padx=4)
         ttk.Button(bar, text="💾 " + self.t("common.save"),
                    command=self.save_all).pack(side="left", padx=4)
         self._undo_btn = ttk.Button(bar, text="↶", width=3, command=self.undo,
@@ -1992,8 +1991,6 @@ class MapEditor(EditorModule):
             label = "Move province to state…" if len(selection) == 1 else f"Move {len(selection)} provinces to state…"
             menu.add_command(label=label, state="normal" if valid else "disabled",
                              command=lambda: self._choose_province_destination(selection))
-            menu.add_separator()
-        menu.add_command(label="New building…", command=self._new_building)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -2039,18 +2036,6 @@ class MapEditor(EditorModule):
         self._tree_show_state(target)
         self.services.record_change(f"Moved {count} province(s) to state #{target}")
         self._status.configure(text=f"Moved {count} province(s) to state #{target}.")
-
-    def _new_building(self) -> None:
-        from .dialogs import NewBuildingDialog
-        NewBuildingDialog(self._grid_root, self, self._building_created)
-
-    def _building_created(self, building) -> None:
-        self.building_loc = LocCatalog(self.context.mod.path, self.context.game_path,
-                                       vanilla_filter="building", default_pattern="buildings_l_{lang}.yml",
-                                       dep_roots=self.context.dependency_paths)
-        self._sync_inspectors()
-        self.services.record_change(f"Created building {building.name}")
-        self._status.configure(text=f"Building created: {building.name}.")
 
     def goto_province(self, pid: int) -> None:
         """Zoom to a province keeping the state context (no tab switch)."""
@@ -2538,6 +2523,16 @@ class MapEditor(EditorModule):
             self._validate()
         if written:
             messagebox.showinfo("ANKA", self.t("map.saved_nudge_warning"))
+
+    def on_show(self) -> None:
+        # Pick up buildings/localisation created or edited in the Buildings editor
+        # without rebuilding the map workspace.
+        self.buildings.buildings(refresh=True)
+        self.building_loc = LocCatalog(self.context.mod.path, self.context.game_path,
+                                       vanilla_filter="building",
+                                       default_pattern="buildings_l_{lang}.yml",
+                                       dep_roots=self.context.dependency_paths)
+        self._sync_inspectors()
 
     def on_leave(self) -> None:
         self.state_inspector.flush_pending()

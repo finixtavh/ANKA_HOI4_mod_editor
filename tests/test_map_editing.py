@@ -48,6 +48,7 @@ state = {
     provinces = { 20 }
     history = {
         owner = ARG
+        victory_points = { 20 3 }
         1939.1.1 = { buildings = { 20 = { bunker = 1 } } }
     }
 }
@@ -74,7 +75,7 @@ state = {
         self.assertEqual(source.victory_points, [(12, 1)])
         self.assertEqual(source.state_buildings, {"infrastructure": 3})
         self.assertEqual(target.provinces, [20, 10, 11])
-        self.assertEqual(target.victory_points, [(10, 5)])
+        self.assertEqual(target.victory_points, [(20, 3), (10, 5)])
         self.assertEqual(target.province_buildings[10], {"custom_tower": 2})
         self.assertEqual(target.block.get_block("history").get_block("1939.1.1")
                          .get_block("buildings").get_block("10").get_scalar("custom_tower"), "3")
@@ -126,4 +127,6 @@ state = {
                          .get_scalar("political_power_factor"), "0.01")
         loc = self.mod / "localisation/english/building_test_tower_l_english.yml"
         self.assertTrue(loc.read_bytes().startswith(b"\xef\xbb\xbf"))
-        self.assertEqual(LocFile.load(loc).get("test_tower"), "Test Tower")
+        loaded = LocFile.load(loc)
+        self.assertEqual(loaded.get("test_tower"), "Test Tower")
+        self.assertEqual(loaded.get("test_tower_plural"), "Test Tower")

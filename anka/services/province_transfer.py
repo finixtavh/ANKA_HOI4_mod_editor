@@ -110,6 +110,11 @@ def _merge_history(target, moved):
                         raise ValueError(f"Conflicting building history already exists for province #{record.key}.")
                     existing.items.append(record)
                 continue
+        elif pair.key == "victory_points":
+            existing = target.get_block(pair.key)
+            if existing is not None:
+                existing.items.extend(pair.value.items)
+                continue
         elif _DATE.fullmatch(pair.key):
             existing = target.get_block(pair.key)
             if existing is not None:

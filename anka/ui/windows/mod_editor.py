@@ -16,7 +16,7 @@ from ..widgets.scrollable import ScrollableFrame
 
 _SECTIONS = (
     ("Workspace", ("general", "files")),
-    ("World", ("countries", "map", "autonomy", "balance_of_power", "ideologies")),
+    ("World", ("countries", "map", "buildings", "autonomy", "balance_of_power", "ideologies")),
     ("Gameplay", ("focuses", "events", "decisions", "ideas", "characters", "traits",
                   "technologies", "technology_sharing", "oob", "bookmarks", "game_rules")),
     ("Scripting and assets", ("on_actions", "dynamic_modifiers", "static_modifiers",
